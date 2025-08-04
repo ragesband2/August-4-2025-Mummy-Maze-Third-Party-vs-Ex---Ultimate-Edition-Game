@@ -1,0 +1,1440 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mummy Maze: Third Party vs Ex - Ultimate Edition</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #1a1a2e, #16213e, #0f3460);
+            color: #fff;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            padding: 15px;
+            overflow-x: hidden;
+        }
+
+        .game-container {
+            background-color: rgba(22, 33, 62, 0.9);
+            border-radius: 15px;
+            padding: 20px;
+            box-shadow: 0 0 30px rgba(0, 200, 255, 0.4);
+            max-width: 900px;
+            width: 100%;
+            backdrop-filter: blur(5px);
+            border: 1px solid rgba(243, 156, 18, 0.3);
+        }
+
+        h1 {
+            text-align: center;
+            margin-bottom: 20px;
+            color: #f39c12;
+            text-shadow: 0 0 15px rgba(243, 156, 18, 0.8);
+            font-size: 2.5rem;
+            animation: glow 2s infinite alternate;
+        }
+
+        @keyframes glow {
+            from { text-shadow: 0 0 10px rgba(243, 156, 18, 0.7); }
+            to { text-shadow: 0 0 20px rgba(243, 156, 18, 1), 0 0 30px rgba(243, 156, 18, 0.5); }
+        }
+
+        .character-selector {
+            display: flex;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        .character {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 10px;
+            border-radius: 10px;
+            cursor: pointer;
+            transition: all 0.3s;
+            background-color: rgba(15, 52, 96, 0.7);
+            border: 2px solid transparent;
+        }
+
+        .character:hover {
+            background-color: rgba(52, 152, 219, 0.3);
+            transform: translateY(-5px);
+        }
+
+        .character.selected {
+            background-color: rgba(52, 152, 219, 0.5);
+            border-color: #3498db;
+            box-shadow: 0 0 15px rgba(52, 152, 219, 0.7);
+        }
+
+        .character-emoji {
+            font-size: 30px;
+        }
+
+        .game-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 15px;
+            padding: 10px;
+            background-color: rgba(15, 52, 96, 0.7);
+            border-radius: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            background-color: rgba(0, 0, 0, 0.2);
+            padding: 5px 10px;
+            border-radius: 5px;
+        }
+
+        .maze-container {
+            display: flex;
+            justify-content: center;
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .maze {
+            display: grid;
+            grid-template-columns: repeat(10, 40px);
+            grid-template-rows: repeat(10, 40px);
+            gap: 2px;
+            background-color: #000;
+            border: 3px solid #f39c12;
+            border-radius: 5px;
+            box-shadow: 0 0 20px rgba(243, 156, 18, 0.5);
+        }
+
+        .cell {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            background-color: #2c3e50;
+            transition: all 0.2s;
+        }
+
+        .wall {
+            background-color: #34495e;
+            box-shadow: inset 0 0 5px rgba(0,0,0,0.5);
+        }
+
+        .player {
+            background-color: #3498db;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(52, 152, 219, 0.8);
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { transform: scale(1); }
+            50% { transform: scale(1.1); }
+            100% { transform: scale(1); }
+        }
+
+        .mummy {
+            background-color: #e74c3c;
+            border-radius: 50%;
+            box-shadow: 0 0 10px rgba(231, 76, 60, 0.8);
+            animation: mummyMove 2s infinite alternate;
+        }
+
+        @keyframes mummyMove {
+            0% { transform: rotate(-5deg); }
+            100% { transform: rotate(5deg); }
+        }
+
+        .exit {
+            background-color: #2ecc71;
+            border-radius: 3px;
+            box-shadow: 0 0 15px rgba(46, 204, 113, 0.8);
+            animation: exitGlow 2s infinite alternate;
+        }
+
+        @keyframes exitGlow {
+            0% { box-shadow: 0 0 10px rgba(46, 204, 113, 0.8); }
+            100% { box-shadow: 0 0 20px rgba(46, 204, 113, 1), 0 0 30px rgba(46, 204, 113, 0.5); }
+        }
+
+        .power {
+            background-color: #9b59b6;
+            border-radius: 50%;
+            cursor: pointer;
+            animation: powerFloat 3s infinite ease-in-out;
+        }
+
+        @keyframes powerFloat {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-5px); }
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 10px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+        }
+
+        button {
+            background-color: #f39c12;
+            color: #000;
+            border: none;
+            padding: 12px 20px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            font-size: 16px;
+            box-shadow: 0 4px 0 #d68910;
+        }
+
+        button:hover {
+            background-color: #e67e22;
+            transform: translateY(-2px);
+            box-shadow: 0 6px 0 #d35400;
+        }
+
+        button:active {
+            transform: translateY(2px);
+            box-shadow: 0 2px 0 #d35400;
+        }
+
+        .message {
+            text-align: center;
+            padding: 15px;
+            background-color: rgba(15, 52, 96, 0.7);
+            border-radius: 10px;
+            margin-bottom: 20px;
+            min-height: 70px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-left: 5px solid #3498db;
+        }
+
+        .ai-voice {
+            font-style: italic;
+            color: #3498db;
+            font-size: 1.1rem;
+            text-shadow: 0 0 5px rgba(52, 152, 219, 0.5);
+        }
+
+        .power-info {
+            display: flex;
+            justify-content: space-around;
+            margin-top: 15px;
+            padding: 15px;
+            background-color: rgba(15, 52, 96, 0.7);
+            border-radius: 10px;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+
+        .power-item {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            gap: 5px;
+            padding: 8px;
+            border-radius: 8px;
+            background-color: rgba(0, 0, 0, 0.2);
+            transition: all 0.3s;
+        }
+
+        .power-item:hover {
+            background-color: rgba(155, 89, 182, 0.3);
+            transform: translateY(-3px);
+        }
+
+        .power-emoji {
+            font-size: 28px;
+        }
+
+        .level-selector {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-bottom: 20px;
+            flex-wrap: wrap;
+            max-height: 200px;
+            overflow-y: auto;
+            padding: 15px;
+            background-color: rgba(15, 52, 96, 0.7);
+            border-radius: 10px;
+        }
+
+        .level-btn {
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            background-color: rgba(15, 52, 96, 0.9);
+            border: 1px solid #3498db;
+            border-radius: 8px;
+            cursor: pointer;
+            transition: all 0.3s;
+            font-weight: bold;
+        }
+
+        .level-btn:hover {
+            background-color: #3498db;
+            transform: scale(1.1);
+        }
+
+        .level-btn.active {
+            background-color: #e74c3c;
+            border-color: #c0392b;
+            box-shadow: 0 0 10px rgba(231, 76, 60, 0.7);
+        }
+
+        .level-btn.completed {
+            background-color: #2ecc71;
+            border-color: #27ae60;
+        }
+
+        .sound-indicator {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 50px;
+            height: 50px;
+            background-color: rgba(15, 52, 96, 0.8);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 24px;
+            cursor: pointer;
+            box-shadow: 0 0 15px rgba(52, 152, 219, 0.5);
+            transition: all 0.3s;
+            z-index: 100;
+        }
+
+        .sound-indicator:hover {
+            transform: scale(1.1);
+            background-color: rgba(52, 152, 219, 0.8);
+        }
+
+        .game-over-modal {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            z-index: 1000;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 0.5s;
+        }
+
+        .game-over-modal.active {
+            opacity: 1;
+            visibility: visible;
+        }
+
+        .modal-content {
+            background-color: #16213e;
+            border-radius: 15px;
+            padding: 30px;
+            text-align: center;
+            max-width: 500px;
+            width: 90%;
+            border: 2px solid #f39c12;
+            box-shadow: 0 0 30px rgba(243, 156, 18, 0.5);
+        }
+
+        .modal-content h2 {
+            color: #f39c12;
+            margin-bottom: 20px;
+            font-size: 2rem;
+        }
+
+        .modal-content p {
+            margin-bottom: 25px;
+            font-size: 1.2rem;
+        }
+
+        .modal-content button {
+            padding: 12px 25px;
+            font-size: 18px;
+        }
+
+        .loading-screen {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background-color: #1a1a2e;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            z-index: 2000;
+            transition: opacity 1s;
+        }
+
+        .loading-screen.hidden {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .loader {
+            width: 80px;
+            height: 80px;
+            border: 8px solid rgba(243, 156, 18, 0.3);
+            border-top: 8px solid #f39c12;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1.5rem;
+            color: #f39c12;
+        }
+
+        .projectile {
+            position: absolute;
+            width: 10px;
+            height: 10px;
+            background-color: #f1c40f;
+            border-radius: 50%;
+            box-shadow: 0 0 10px #f1c40f;
+            z-index: 10;
+        }
+
+        @media (max-width: 768px) {
+            .maze {
+                grid-template-columns: repeat(10, 30px);
+                grid-template-rows: repeat(10, 30px);
+            }
+            
+            .cell {
+                width: 30px;
+                height: 30px;
+                font-size: 18px;
+            }
+            
+            h1 {
+                font-size: 2rem;
+            }
+            
+            .character-emoji {
+                font-size: 24px;
+            }
+            
+            .power-emoji {
+                font-size: 22px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="loading-screen" id="loading-screen">
+        <div class="loader"></div>
+        <div class="loading-text">Loading Mummy Maze...</div>
+    </div>
+
+    <div class="game-container">
+        <h1>🏺 Mummy Maze: Third Party vs Ex 🏺</h1>
+        
+        <div class="character-selector">
+            <div class="character selected" data-character="ex">
+                <div class="character-emoji">😔</div>
+                <div>Ex</div>
+            </div>
+            <div class="character" data-character="third-party">
+                <div class="character-emoji">😈</div>
+                <div>Third Party</div>
+            </div>
+            <div class="character" data-character="third-wheel">
+                <div class="character-emoji">🙃</div>
+                <div>Third Wheel</div>
+            </div>
+            <div class="character" data-character="rebound">
+                <div class="character-emoji">🤪</div>
+                <div>Rebound</div>
+            </div>
+            <div class="character" data-character="break-up">
+                <div class="character-emoji">💔</div>
+                <div>Break Up</div>
+            </div>
+        </div>
+        
+        <div class="game-info">
+            <div class="info-item">
+                <span>Level:</span>
+                <span id="level">1</span>
+            </div>
+            <div class="info-item">
+                <span>Lives:</span>
+                <span id="lives">3</span>
+            </div>
+            <div class="info-item">
+                <span>Score:</span>
+                <span id="score">0</span>
+            </div>
+            <div class="info-item">
+                <span>Mummies:</span>
+                <span id="mummy-count">1</span>
+            </div>
+        </div>
+        
+        <div class="message">
+            <div id="message" class="ai-voice">Welcome to Mummy Maze! Trap the mummy and find the exit. Use special powers to help you!</div>
+        </div>
+        
+        <div class="maze-container">
+            <div id="maze" class="maze"></div>
+        </div>
+        
+        <div class="controls">
+            <button id="start-btn">Start Game</button>
+            <button id="reset-btn">Reset Level</button>
+            <button id="sound-btn">🔊 Sound On</button>
+        </div>
+        
+        <div class="power-info">
+            <div class="power-item">
+                <div class="power-emoji">❄️</div>
+                <div>Freeze</div>
+            </div>
+            <div class="power-item">
+                <div class="power-emoji">🔥</div>
+                <div>Fire</div>
+            </div>
+            <div class="power-item">
+                <div class="power-emoji">⚡</div>
+                <div>Lightning</div>
+            </div>
+            <div class="power-item">
+                <div class="power-emoji">🛡️</div>
+                <div>Shield</div>
+            </div>
+            <div class="power-item">
+                <div class="power-emoji">💣</div>
+                <div>Bomb</div>
+            </div>
+            <div class="power-item">
+                <div class="power-emoji">❤️</div>
+                <div>Extra Life</div>
+            </div>
+            <div class="power-item">
+                <div class="power-emoji">🔫</div>
+                <div>Gun</div>
+            </div>
+        </div>
+        
+        <div class="level-selector" id="level-selector"></div>
+    </div>
+
+    <div class="sound-indicator" id="sound-indicator">🔊</div>
+
+    <div class="game-over-modal" id="game-over-modal">
+        <div class="modal-content">
+            <h2 id="modal-title">Game Over</h2>
+            <p id="modal-message">Better luck next time!</p>
+            <button id="modal-btn">Play Again</button>
+        </div>
+    </div>
+
+    <script>
+        // Game state
+        let gameState = {
+            level: 1,
+            lives: 3,
+            score: 0,
+            playerPos: { x: 0, y: 0 },
+            mummies: [],
+            exitPos: { x: 9, y: 9 },
+            powers: [],
+            maze: [],
+            gameActive: false,
+            soundEnabled: true,
+            selectedCharacter: 'ex',
+            mummySpeed: 1000,
+            mummyCount: 1,
+            completedLevels: [],
+            shieldActive: false,
+            shieldTimer: null,
+            hasGun: false,
+            lastDirection: null,
+            proximityInterval: null,
+            moveWarningInterval: null
+        };
+
+        // Sound effects (simulated with console.log and visual feedback)
+        const sounds = {
+            move: "🔊 Move sound",
+            powerUp: "🔊 Power-up sound",
+            mummyHit: "🔊 Mummy hit sound",
+            levelComplete: "🔊 Level complete sound",
+            gameOver: "🔊 Game over sound",
+            freeze: "🔊 Freeze sound",
+            fire: "🔊 Fire sound",
+            lightning: "🔊 Lightning sound",
+            shield: "🔊 Shield sound",
+            bomb: "🔊 Bomb sound",
+            life: "🔊 Extra life sound",
+            gun: "🔊 Gun sound",
+            shoot: "🔊 Shooting sound",
+            mummyKill: "🔊 Mummy kill sound",
+            welcome: "🔊 Welcome to Mummy Maze! Trap the mummy and find the exit. Use special powers to help you!",
+            start: "🔊 Level {level} begins. Find the exit and avoid the mummy!",
+            powerUpMessage: "🔊 Power-up collected! Use it wisely!",
+            freezeMessage: "🔊 Freeze power activated! The mummy is frozen for a few seconds!",
+            fireMessage: "🔊 Fire power activated! The mummy is burned to ashes!",
+            lightningMessage: "🔊 Lightning power activated! Zap that mummy!",
+            shieldMessage: "🔊 Shield power activated! You're protected from the mummy for a short time!",
+            bombMessage: "🔊 Bomb power activated! BOOM! The mummy is blown away!",
+            lifeMessage: "🔊 Extra life collected! You now have {lives} lives!",
+            gunMessage: "🔊 You got a gun! Press space to shoot!",
+            mummyHitMessage: "🔊 Oh no! The mummy caught you! Be more careful!",
+            levelCompleteMessage: "🔊 Congratulations! You've completed level {level}!",
+            gameOverMessage: "🔊 Game over! Better luck next time!",
+            livesRemainingMessage: "🔊 You have {lives} lives remaining. Don't give up!",
+            finalLevelMessage: "🔊 This is the final level! Give it your all!",
+            gameCompletedMessage: "🔊 Congratulations! You've completed all 100 levels! You're a Mummy Maze master!",
+            mummyCloseMessage: "🔊 Watch out! Mummy exes are coming!",
+            mummyVeryCloseMessage: "🔊 Danger! Mummy is right behind you!",
+            shieldExpireMessage: "🔊 Your shield has expired! Be careful!",
+            freezeExpireMessage: "🔊 Mummies are thawing out! They can move again!",
+            shootMessage: "🔊 Take that, mummy!",
+            mummyKillMessage: "🔊 Mummy down!"
+        };
+
+        // AI voice messages
+        const aiMessages = {
+            welcome: "Welcome to Mummy Maze! Trap the mummy and find the exit. Use special powers to help you!",
+            start: "Level {level} begins. Find the exit and avoid the mummy!",
+            powerUp: "Power-up collected! Use it wisely!",
+            freeze: "Freeze power activated! The mummy is frozen for a few seconds!",
+            fire: "Fire power activated! The mummy is burned to ashes!",
+            lightning: "Lightning power activated! Zap that mummy!",
+            shield: "Shield power activated! You're protected from the mummy for a short time!",
+            bomb: "Bomb power activated! BOOM! The mummy is blown away!",
+            life: "Extra life collected! You now have {lives} lives!",
+            gun: "You got a gun! Press space to shoot!",
+            mummyHit: "Oh no! The mummy caught you! Be more careful!",
+            levelComplete: "Congratulations! You've completed level {level}!",
+            gameOver: "Game over! Better luck next time!",
+            livesRemaining: "You have {lives} lives remaining. Don't give up!",
+            finalLevel: "This is the final level! Give it your all!",
+            gameCompleted: "Congratulations! You've completed all 100 levels! You're a Mummy Maze master!",
+            mummyClose: "Watch out! Mummy exes are coming!",
+            mummyVeryClose: "Danger! Mummy is right behind you!",
+            shieldExpire: "Your shield has expired! Be careful!",
+            freezeExpire: "Mummies are thawing out! They can move again!",
+            shoot: "Take that, mummy!",
+            mummyKill: "Mummy down!",
+            moveWarning: "Be careful! Mummies are moving closer!",
+            multipleMummies: "Multiple mummies detected! Stay alert!",
+            powerNearby: "There's a power-up nearby! Go get it!",
+            exitNearby: "The exit is close! You're almost there!",
+            lowLives: "Your lives are running low! Find an extra life power-up!",
+            highLevel: "This is a high-level challenge! Give it your best shot!"
+        };
+
+        // Initialize the game
+        function initGame() {
+            // Hide loading screen after a delay
+            setTimeout(() => {
+                document.getElementById('loading-screen').classList.add('hidden');
+            }, 1500);
+            
+            createLevelSelector();
+            createMaze();
+            updateUI();
+            setupEventListeners();
+            showMessage(aiMessages.welcome);
+            playSound('welcome');
+        }
+
+        // Create level selector with 100 levels
+        function createLevelSelector() {
+            const levelSelector = document.getElementById('level-selector');
+            levelSelector.innerHTML = '';
+            
+            for (let i = 1; i <= 100; i++) {
+                const levelBtn = document.createElement('div');
+                levelBtn.className = 'level-btn';
+                levelBtn.textContent = i;
+                levelBtn.addEventListener('click', () => selectLevel(i));
+                levelSelector.appendChild(levelBtn);
+            }
+            
+            // Mark the first level as active
+            levelSelector.firstChild.classList.add('active');
+        }
+
+        // Select a level
+        function selectLevel(level) {
+            gameState.level = level;
+            gameState.lives = 3;
+            gameState.score = Math.max(0, gameState.score - 50); // Penalty for changing levels
+            gameState.mummyCount = Math.min(1 + Math.floor(level / 10), 10); // Increase mummy count with level
+            gameState.mummySpeed = Math.max(200, 1000 - (level * 8)); // Increase mummy speed with level
+            
+            // Update active level button
+            document.querySelectorAll('.level-btn').forEach(btn => {
+                btn.classList.remove('active');
+                if (parseInt(btn.textContent) === level) {
+                    btn.classList.add('active');
+                }
+            });
+            
+            resetGame();
+            showMessage(aiMessages.start.replace('{level}', level));
+            playSound('start');
+            
+            // Special message for high levels
+            if (level >= 80) {
+                setTimeout(() => {
+                    showMessage(aiMessages.highLevel);
+                }, 2000);
+            }
+        }
+
+        // Create the maze based on level
+        function createMaze() {
+            const mazeElement = document.getElementById('maze');
+            mazeElement.innerHTML = '';
+            
+            // Initialize maze array
+            gameState.maze = [];
+            
+            // Generate different maze patterns based on level
+            for (let y = 0; y < 10; y++) {
+                const row = [];
+                for (let x = 0; x < 10; x++) {
+                    const cell = document.createElement('div');
+                    cell.className = 'cell';
+                    cell.dataset.x = x;
+                    cell.dataset.y = y;
+                    
+                    // Create walls based on level patterns
+                    let isWall = false;
+                    
+                    // Border walls
+                    if (x === 0 || y === 0 || x === 9 || y === 9) {
+                        isWall = true;
+                    } 
+                    // Level-specific patterns
+                    else if (gameState.level <= 20) {
+                        // Simple pattern for early levels
+                        isWall = (x % 3 === 0 && y % 3 === 0);
+                    } 
+                    else if (gameState.level <= 40) {
+                        // More complex pattern
+                        isWall = ((x + y) % 4 === 0) || (x % 4 === 0 && y % 4 === 0);
+                    } 
+                    else if (gameState.level <= 60) {
+                        // Even more complex
+                        isWall = ((x * y) % 5 === 0) || ((x + y) % 3 === 0);
+                    } 
+                    else if (gameState.level <= 80) {
+                        // Complex maze
+                        isWall = ((x * y) % 3 === 0) || ((x + y) % 4 === 0) || (x % 5 === 0 && y % 5 === 0);
+                    } 
+                    else {
+                        // Very complex maze for high levels
+                        isWall = ((x * y) % 2 === 0) || ((x + y) % 3 === 0) || 
+                                 ((x - y) % 4 === 0) || (x % 5 === 0 && y % 5 === 0);
+                    }
+                    
+                    // Ensure start and exit are always accessible
+                    if ((x === 1 && y === 1) || (x === 8 && y === 8)) {
+                        isWall = false;
+                    }
+                    
+                    if (isWall) {
+                        cell.classList.add('wall');
+                        row.push(1); // 1 represents a wall
+                    } else {
+                        row.push(0); // 0 represents an empty space
+                    }
+                    
+                    mazeElement.appendChild(cell);
+                }
+                gameState.maze.push(row);
+            }
+            
+            // Place player
+            gameState.playerPos = { x: 1, y: 1 };
+            updateCell(gameState.playerPos.x, gameState.playerPos.y, 'player');
+            
+            // Place exit
+            gameState.exitPos = { x: 8, y: 8 };
+            updateCell(gameState.exitPos.x, gameState.exitPos.y, 'exit');
+            
+            // Place mummies
+            gameState.mummies = [];
+            for (let i = 0; i < gameState.mummyCount; i++) {
+                let mummyPos;
+                do {
+                    mummyPos = {
+                        x: Math.floor(Math.random() * 8) + 1,
+                        y: Math.floor(Math.random() * 8) + 1
+                    };
+                } while (
+                    (mummyPos.x === gameState.playerPos.x && mummyPos.y === gameState.playerPos.y) ||
+                    (mummyPos.x === gameState.exitPos.x && mummyPos.y === gameState.exitPos.y) ||
+                    gameState.maze[mummyPos.y][mummyPos.x] === 1 ||
+                    gameState.mummies.some(m => m.x === mummyPos.x && m.y === mummyPos.y)
+                );
+                
+                gameState.mummies.push({
+                    x: mummyPos.x,
+                    y: mummyPos.y,
+                    frozen: false,
+                    frozenTimer: null
+                });
+                updateCell(mummyPos.x, mummyPos.y, 'mummy');
+            }
+            
+            // Place powers
+            gameState.powers = [];
+            const powerTypes = ['freeze', 'fire', 'lightning', 'shield', 'bomb', 'life', 'gun'];
+            const powerEmojis = ['❄️', '🔥', '⚡', '🛡️', '💣', '❤️', '🔫'];
+            
+            // More power-ups in higher levels
+            const powerCount = Math.min(3 + Math.floor(gameState.level / 20), 7);
+            
+            for (let i = 0; i < powerCount; i++) {
+                let powerPos;
+                do {
+                    powerPos = {
+                        x: Math.floor(Math.random() * 8) + 1,
+                        y: Math.floor(Math.random() * 8) + 1
+                    };
+                } while (
+                    (powerPos.x === gameState.playerPos.x && powerPos.y === gameState.playerPos.y) ||
+                    (powerPos.x === gameState.exitPos.x && powerPos.y === gameState.exitPos.y) ||
+                    gameState.maze[powerPos.y][powerPos.x] === 1 ||
+                    gameState.mummies.some(m => m.x === powerPos.x && m.y === powerPos.y) ||
+                    gameState.powers.some(p => p.x === powerPos.x && p.y === powerPos.y)
+                );
+                
+                const powerType = Math.floor(Math.random() * powerTypes.length);
+                gameState.powers.push({
+                    x: powerPos.x,
+                    y: powerPos.y,
+                    type: powerTypes[powerType],
+                    emoji: powerEmojis[powerType]
+                });
+                updateCell(powerPos.x, powerPos.y, 'power', powerEmojis[powerType]);
+            }
+        }
+
+        // Update a cell in the maze
+        function updateCell(x, y, type, emoji = '') {
+            const cell = document.querySelector(`.cell[data-x="${x}"][data-y="${y}"]`);
+            if (!cell) return;
+            
+            // Clear previous classes
+            cell.className = 'cell';
+            cell.textContent = '';
+            
+            // Add new class and content
+            if (type === 'player') {
+                cell.classList.add('player');
+                cell.textContent = getCharacterEmoji();
+            } else if (type === 'mummy') {
+                cell.classList.add('mummy');
+                cell.textContent = '🧟';
+            } else if (type === 'exit') {
+                cell.classList.add('exit');
+                cell.textContent = '🚪';
+            } else if (type === 'power') {
+                cell.classList.add('power');
+                cell.textContent = emoji;
+            } else if (type === 'empty') {
+                // Just an empty cell
+            }
+        }
+
+        // Get character emoji based on selection
+        function getCharacterEmoji() {
+            switch (gameState.selectedCharacter) {
+                case 'ex': return '😔';
+                case 'third-party': return '😈';
+                case 'third-wheel': return '🙃';
+                case 'rebound': return '🤪';
+                case 'break-up': return '💔';
+                default: return '😔';
+            }
+        }
+
+        // Setup event listeners
+        function setupEventListeners() {
+            // Start button
+            document.getElementById('start-btn').addEventListener('click', startGame);
+            
+            // Reset button
+            document.getElementById('reset-btn').addEventListener('click', resetGame);
+            
+            // Sound button
+            document.getElementById('sound-btn').addEventListener('click', toggleSound);
+            
+            // Sound indicator
+            document.getElementById('sound-indicator').addEventListener('click', toggleSound);
+            
+            // Modal button
+            document.getElementById('modal-btn').addEventListener('click', () => {
+                document.getElementById('game-over-modal').classList.remove('active');
+                resetGame();
+            });
+            
+            // Character selection
+            document.querySelectorAll('.character').forEach(char => {
+                char.addEventListener('click', () => {
+                    document.querySelectorAll('.character').forEach(c => c.classList.remove('selected'));
+                    char.classList.add('selected');
+                    gameState.selectedCharacter = char.dataset.character;
+                    updateCell(gameState.playerPos.x, gameState.playerPos.y, 'player');
+                });
+            });
+            
+            // Keyboard controls
+            document.addEventListener('keydown', handleKeyPress);
+        }
+
+        // Handle keyboard input
+        function handleKeyPress(e) {
+            if (!gameState.gameActive) return;
+            
+            let newX = gameState.playerPos.x;
+            let newY = gameState.playerPos.y;
+            
+            switch (e.key) {
+                case 'ArrowUp':
+                case 'w':
+                case 'W':
+                    newY--;
+                    gameState.lastDirection = 'up';
+                    break;
+                case 'ArrowDown':
+                case 's':
+                case 'S':
+                    newY++;
+                    gameState.lastDirection = 'down';
+                    break;
+                case 'ArrowLeft':
+                case 'a':
+                case 'A':
+                    newX--;
+                    gameState.lastDirection = 'left';
+                    break;
+                case 'ArrowRight':
+                case 'd':
+                case 'D':
+                    newX++;
+                    gameState.lastDirection = 'right';
+                    break;
+                case ' ':
+                    if (gameState.hasGun) {
+                        shoot();
+                    }
+                    return;
+                default:
+                    return;
+            }
+            
+            // Check if the move is valid
+            if (newX >= 0 && newX < 10 && newY >= 0 && newY < 10 && gameState.maze[newY][newX] !== 1) {
+                // Clear the current player cell
+                updateCell(gameState.playerPos.x, gameState.playerPos.y, 'empty');
+                
+                // Update player position
+                gameState.playerPos.x = newX;
+                gameState.playerPos.y = newY;
+                
+                // Play move sound
+                playSound('move');
+                
+                // Update the new player cell
+                updateCell(newX, newY, 'player');
+                
+                // Check for collisions
+                checkCollisions();
+                
+                // Randomly give a warning when moving
+                if (Math.random() < 0.2) {
+                    const warnings = [
+                        aiMessages.moveWarning,
+                        aiMessages.multipleMummies,
+                        aiMessages.powerNearby,
+                        aiMessages.exitNearby
+                    ];
+                    const randomWarning = warnings[Math.floor(Math.random() * warnings.length)];
+                    showMessage(randomWarning);
+                }
+            }
+        }
+
+        // Shoot function
+        function shoot() {
+            if (!gameState.lastDirection) {
+                showMessage("Move first to set direction!");
+                return;
+            }
+
+            playSound('shoot');
+            showMessage(aiMessages.shoot);
+
+            // Create a projectile starting at the player's position
+            let projectile = {
+                x: gameState.playerPos.x,
+                y: gameState.playerPos.y,
+                direction: gameState.lastDirection
+            };
+
+            // Move the projectile until it hits something
+            moveProjectile(projectile);
+        }
+
+        // Move projectile
+        function moveProjectile(projectile) {
+            // Move one step in the direction
+            switch (projectile.direction) {
+                case 'up':
+                    projectile.y--;
+                    break;
+                case 'down':
+                    projectile.y++;
+                    break;
+                case 'left':
+                    projectile.x--;
+                    break;
+                case 'right':
+                    projectile.x++;
+                    break;
+            }
+
+            // Check if out of bounds or hit a wall
+            if (projectile.x < 0 || projectile.x >= 10 || projectile.y < 0 || projectile.y >= 10 || 
+                gameState.maze[projectile.y][projectile.x] === 1) {
+                // Projectile hit a wall or boundary, stop
+                return;
+            }
+
+            // Check if hit a mummy
+            const mummyIndex = gameState.mummies.findIndex(m => m.x === projectile.x && m.y === projectile.y);
+            if (mummyIndex !== -1) {
+                // Kill the mummy
+                gameState.mummies.splice(mummyIndex, 1);
+                updateCell(projectile.x, projectile.y, 'empty');
+                playSound('mummyKill');
+                showMessage(aiMessages.mummyKill);
+                updateUI();
+                return;
+            }
+
+            // Continue moving the projectile
+            setTimeout(() => moveProjectile(projectile), 100);
+        }
+
+        // Check for collisions with mummies, powers, and exit
+        function checkCollisions() {
+            // Check for power-ups
+            const powerIndex = gameState.powers.findIndex(p => 
+                p.x === gameState.playerPos.x && p.y === gameState.playerPos.y
+            );
+            
+            if (powerIndex !== -1) {
+                const power = gameState.powers[powerIndex];
+                gameState.powers.splice(powerIndex, 1);
+                playSound('powerUp');
+                activatePower(power.type);
+                showMessage(aiMessages.powerUp);
+                playSound('powerUpMessage');
+            }
+            
+            // Check for exit
+            if (gameState.playerPos.x === gameState.exitPos.x && gameState.playerPos.y === gameState.exitPos.y) {
+                levelComplete();
+                return;
+            }
+            
+            // Check for mummy collision
+            for (const mummy of gameState.mummies) {
+                if (mummy.x === gameState.playerPos.x && mummy.y === gameState.playerPos.y && !mummy.frozen) {
+                    if (gameState.shieldActive) {
+                        // Shield protects the player
+                        showMessage("Your shield protected you from the mummy!");
+                        playSound('shield');
+                        gameState.shieldActive = false;
+                        if (gameState.shieldTimer) {
+                            clearTimeout(gameState.shieldTimer);
+                        }
+                    } else {
+                        playerHit();
+                    }
+                    return;
+                }
+            }
+        }
+
+        // Activate a power
+        function activatePower(powerType) {
+            playSound(powerType);
+            showMessage(aiMessages[powerType]);
+            playSound(powerType + 'Message');
+            
+            switch (powerType) {
+                case 'freeze':
+                    // Freeze all mummies for 5 seconds
+                    gameState.mummies.forEach(mummy => {
+                        mummy.frozen = true;
+                        if (mummy.frozenTimer) clearTimeout(mummy.frozenTimer);
+                        mummy.frozenTimer = setTimeout(() => {
+                            mummy.frozen = false;
+                            showMessage(aiMessages.freezeExpire);
+                            playSound('freezeExpireMessage');
+                        }, 5000);
+                    });
+                    break;
+                    
+                case 'fire':
+                case 'lightning':
+                case 'bomb':
+                    // Remove all mummies
+                    gameState.mummies.forEach(mummy => {
+                        updateCell(mummy.x, mummy.y, 'empty');
+                    });
+                    gameState.mummies = [];
+                    break;
+                    
+                case 'shield':
+                    // Make player invulnerable for 10 seconds
+                    gameState.shieldActive = true;
+                    if (gameState.shieldTimer) clearTimeout(gameState.shieldTimer);
+                    gameState.shieldTimer = setTimeout(() => {
+                        gameState.shieldActive = false;
+                        showMessage(aiMessages.shieldExpire);
+                        playSound('shieldExpireMessage');
+                    }, 10000);
+                    break;
+                    
+                case 'life':
+                    // Add an extra life
+                    gameState.lives++;
+                    updateUI();
+                    showMessage(aiMessages.life.replace('{lives}', gameState.lives));
+                    playSound('lifeMessage');
+                    break;
+                    
+                case 'gun':
+                    // Give the player a gun
+                    gameState.hasGun = true;
+                    showMessage(aiMessages.gun);
+                    playSound('gunMessage');
+                    break;
+            }
+        }
+
+        // Player was hit by a mummy
+        function playerHit() {
+            playSound('mummyHit');
+            showMessage(aiMessages.mummyHit);
+            playSound('mummyHitMessage');
+            
+            gameState.lives--;
+            updateUI();
+            
+            if (gameState.lives <= 0) {
+                gameOver();
+            } else {
+                showMessage(aiMessages.livesRemaining.replace('{lives}', gameState.lives));
+                playSound('livesRemainingMessage');
+                
+                // Warn if lives are low
+                if (gameState.lives <= 1) {
+                    setTimeout(() => {
+                        showMessage(aiMessages.lowLives);
+                    }, 1500);
+                }
+                
+                // Reset player position
+                updateCell(gameState.playerPos.x, gameState.playerPos.y, 'empty');
+                gameState.playerPos = { x: 1, y: 1 };
+                updateCell(gameState.playerPos.x, gameState.playerPos.y, 'player');
+            }
+        }
+
+        // Level completed
+        function levelComplete() {
+            playSound('levelComplete');
+            gameState.gameActive = false;
+            
+            // Clear intervals
+            if (gameState.proximityInterval) clearInterval(gameState.proximityInterval);
+            if (gameState.moveWarningInterval) clearInterval(gameState.moveWarningInterval);
+            
+            // Mark level as completed
+            if (!gameState.completedLevels.includes(gameState.level)) {
+                gameState.completedLevels.push(gameState.level);
+                document.querySelectorAll('.level-btn')[gameState.level - 1].classList.add('completed');
+            }
+            
+            // Calculate score based on level and remaining lives
+            const levelScore = gameState.level * 100;
+            const livesBonus = gameState.lives * 50;
+            const timeBonus = Math.max(0, 300 - Math.floor(Date.now() / 1000) % 300);
+            gameState.score += levelScore + livesBonus + timeBonus;
+            
+            updateUI();
+            
+            if (gameState.level < 100) {
+                showMessage(aiMessages.levelComplete.replace('{level}', gameState.level));
+                playSound('levelCompleteMessage');
+                
+                // Move to next level after a delay
+                setTimeout(() => {
+                    gameState.level++;
+                    gameState.mummyCount = Math.min(1 + Math.floor(gameState.level / 10), 10);
+                    gameState.mummySpeed = Math.max(200, 1000 - (gameState.level * 8));
+                    resetGame();
+                    showMessage(aiMessages.start.replace('{level}', gameState.level));
+                    playSound('start');
+                }, 2000);
+            } else {
+                // Game completed
+                gameCompleted();
+            }
+        }
+
+        // Game completed (all 100 levels)
+        function gameCompleted() {
+            playSound('gameOver');
+            gameState.gameActive = false;
+            showMessage(aiMessages.gameCompleted);
+            playSound('gameCompletedMessage');
+            
+            // Show game completed modal
+            document.getElementById('modal-title').textContent = 'Congratulations!';
+            document.getElementById('modal-message').textContent = `You've completed all 100 levels with a score of ${gameState.score}! You're a Mummy Maze master!`;
+            document.getElementById('modal-btn').textContent = 'Play Again';
+            document.getElementById('game-over-modal').classList.add('active');
+        }
+
+        // Game over
+        function gameOver() {
+            playSound('gameOver');
+            gameState.gameActive = false;
+            
+            // Clear intervals
+            if (gameState.proximityInterval) clearInterval(gameState.proximityInterval);
+            if (gameState.moveWarningInterval) clearInterval(gameState.moveWarningInterval);
+            
+            showMessage(aiMessages.gameOver);
+            playSound('gameOverMessage');
+            
+            // Show game over modal
+            document.getElementById('modal-title').textContent = 'Game Over';
+            document.getElementById('modal-message').textContent = `You reached level ${gameState.level} with a score of ${gameState.score}. Better luck next time!`;
+            document.getElementById('modal-btn').textContent = 'Try Again';
+            document.getElementById('game-over-modal').classList.add('active');
+        }
+
+        // Start the game
+        function startGame() {
+            if (gameState.gameActive) return;
+            
+            gameState.gameActive = true;
+            showMessage(aiMessages.start.replace('{level}', gameState.level));
+            playSound('start');
+            
+            // Start mummy movement
+            moveMummies();
+            
+            // Start checking mummy proximity
+            gameState.proximityInterval = setInterval(checkMummyProximity, 3000);
+            
+            // Start random warnings
+            gameState.moveWarningInterval = setInterval(() => {
+                if (Math.random() < 0.3) {
+                    const warnings = [
+                        aiMessages.moveWarning,
+                        aiMessages.multipleMummies,
+                        aiMessages.powerNearby,
+                        aiMessages.exitNearby
+                    ];
+                    const randomWarning = warnings[Math.floor(Math.random() * warnings.length)];
+                    showMessage(randomWarning);
+                }
+            }, 8000);
+        }
+
+        // Check mummy proximity
+        function checkMummyProximity() {
+            if (!gameState.gameActive) return;
+            
+            let veryCloseMummy = false;
+            let closeMummy = false;
+            
+            for (const mummy of gameState.mummies) {
+                if (mummy.frozen) continue;
+                
+                const distance = Math.abs(mummy.x - gameState.playerPos.x) + Math.abs(mummy.y - gameState.playerPos.y);
+                if (distance <= 1) {
+                    veryCloseMummy = true;
+                    break;
+                } else if (distance <= 2) {
+                    closeMummy = true;
+                }
+            }
+            
+            if (veryCloseMummy) {
+                showMessage(aiMessages.mummyVeryClose);
+                playSound('mummyVeryCloseMessage');
+            } else if (closeMummy) {
+                showMessage(aiMessages.mummyClose);
+                playSound('mummyCloseMessage');
+            }
+        }
+
+        // Reset the current level
+        function resetGame() {
+            gameState.gameActive = false;
+            
+            // Clear any timers and intervals
+            gameState.mummies.forEach(mummy => {
+                if (mummy.frozenTimer) clearTimeout(mummy.frozenTimer);
+            });
+            if (gameState.shieldTimer) clearTimeout(gameState.shieldTimer);
+            if (gameState.proximityInterval) clearInterval(gameState.proximityInterval);
+            if (gameState.moveWarningInterval) clearInterval(gameState.moveWarningInterval);
+            
+            // Reset power states
+            gameState.hasGun = false;
+            gameState.shieldActive = false;
+            gameState.lastDirection = null;
+            
+            createMaze();
+            updateUI();
+        }
+
+        // Move mummies
+        function moveMummies() {
+            if (!gameState.gameActive) return;
+            
+            gameState.mummies.forEach(mummy => {
+                if (mummy.frozen) return;
+                
+                // Simple AI: move towards the player
+                const dx = gameState.playerPos.x - mummy.x;
+                const dy = gameState.playerPos.y - mummy.y;
+                
+                let newX = mummy.x;
+                let newY = mummy.y;
+                
+                // Decide whether to move horizontally or vertically
+                if (Math.abs(dx) > Math.abs(dy)) {
+                    newX += dx > 0 ? 1 : -1;
+                } else {
+                    newY += dy > 0 ? 1 : -1;
+                }
+                
+                // Check if the move is valid
+                if (newX >= 0 && newX < 10 && newY >= 0 && newY < 10 && gameState.maze[newY][newX] !== 1) {
+                    // Check if there's another mummy at the target position
+                    const otherMummy = gameState.mummies.find(m => 
+                        m !== mummy && m.x === newX && m.y === newY
+                    );
+                    
+                    if (!otherMummy) {
+                        // Clear the current mummy cell
+                        updateCell(mummy.x, mummy.y, 'empty');
+                        
+                        // Update mummy position
+                        mummy.x = newX;
+                        mummy.y = newY;
+                        
+                        // Update the new mummy cell
+                        updateCell(newX, newY, 'mummy');
+                    }
+                }
+            });
+            
+            // Check for collisions after mummies move
+            checkCollisions();
+            
+            // Schedule next mummy movement
+            setTimeout(moveMummies, gameState.mummySpeed);
+        }
+
+        // Toggle sound
+        function toggleSound() {
+            gameState.soundEnabled = !gameState.soundEnabled;
+            const soundBtn = document.getElementById('sound-btn');
+            const soundIndicator = document.getElementById('sound-indicator');
+            
+            if (gameState.soundEnabled) {
+                soundBtn.textContent = '🔊 Sound On';
+                soundIndicator.textContent = '🔊';
+            } else {
+                soundBtn.textContent = '🔇 Sound Off';
+                soundIndicator.textContent = '🔇';
+            }
+        }
+
+        // Play a sound
+        function playSound(soundName) {
+            if (!gameState.soundEnabled) return;
+            
+            console.log(sounds[soundName]);
+            // In a real implementation, we would play an actual sound file here
+        }
+
+        // Show a message
+        function showMessage(message) {
+            const messageElement = document.getElementById('message');
+            messageElement.textContent = message;
+        }
+
+        // Update the UI
+        function updateUI() {
+            document.getElementById('level').textContent = gameState.level;
+            document.getElementById('lives').textContent = gameState.lives;
+            document.getElementById('score').textContent = gameState.score;
+            document.getElementById('mummy-count').textContent = gameState.mummies.length;
+        }
+
+        // Initialize the game when the page loads
+        window.addEventListener('load', initGame);
+    </script>
+</body>
+</html>
